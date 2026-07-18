@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: wildfire-postgres
+    environment:
+      POSTGRES_DB: wildfire
+      POSTGRES_USER: dumpvision
+      POSTGRES_PASSWORD: dumpvision
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: wildfire-api
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./ai/models:/app/ai/models
+      - ./storage/images:/app/storage/images
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
